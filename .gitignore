@@ -1,0 +1,36 @@
+# macOS
+.DS_Store
+.AppleDouble/
+._*
+
+# Xcode and SwiftPM build output
+DerivedData/
+/build/
+/.build/
+*.moved-aside
+*.xcresult/
+
+# App bundles, archives, and distribution output
+/dist/
+*.app/
+*.app.zip
+*.xcarchive/
+*.xcarchive.zip
+*.dSYM/
+*.dSYM.zip
+*.dmg
+*.pkg
+
+# Per-user IDE data and legacy Xcode source control metadata
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+/.idea/
+
+# Machine-local signing
+*.local.xcconfig
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile

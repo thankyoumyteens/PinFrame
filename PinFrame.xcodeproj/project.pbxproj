@@ -1,0 +1,291 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        A10000000000000000000026 /* Assets.xcassets in Resources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000027 /* Assets.xcassets */;
+        };
+        A10000000000000000000027 /* Assets.xcassets */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = folder.assetcatalog;
+            path = Assets.xcassets;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000024 /* CaptureFeedback.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000025 /* CaptureFeedback.swift */;
+        };
+        A10000000000000000000025 /* CaptureFeedback.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = CaptureFeedback.swift;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000022 /* ScreenshotText.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000023 /* ScreenshotText.swift */;
+        };
+        A10000000000000000000023 /* ScreenshotText.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = ScreenshotText.swift;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000020 /* ScreenshotHistory.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000021 /* ScreenshotHistory.swift */;
+        };
+        A10000000000000000000021 /* ScreenshotHistory.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = ScreenshotHistory.swift;
+            sourceTree = "<group>";
+        };
+        A1000000000000000000001E /* WindowCapture.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A1000000000000000000001F /* WindowCapture.swift */;
+        };
+        A1000000000000000000001F /* WindowCapture.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = WindowCapture.swift;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000010 /* Screenshot.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000011 /* Screenshot.swift */;
+        };
+        A10000000000000000000011 /* Screenshot.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = Screenshot.swift;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000012 /* SelectionOverlay.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000013 /* SelectionOverlay.swift */;
+        };
+        A10000000000000000000013 /* SelectionOverlay.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = SelectionOverlay.swift;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000014 /* Annotations.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000015 /* Annotations.swift */;
+        };
+        A10000000000000000000015 /* Annotations.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = Annotations.swift;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000016 /* ScreenshotEditor.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000017 /* ScreenshotEditor.swift */;
+        };
+        A10000000000000000000017 /* ScreenshotEditor.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = ScreenshotEditor.swift;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000018 /* PinnedImage.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000019 /* PinnedImage.swift */;
+        };
+        A10000000000000000000019 /* PinnedImage.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = PinnedImage.swift;
+            sourceTree = "<group>";
+        };
+        A1000000000000000000001A /* Shortcuts.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A1000000000000000000001B /* Shortcuts.swift */;
+        };
+        A1000000000000000000001B /* Shortcuts.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = Shortcuts.swift;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000001 /* AppDelegate.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = A10000000000000000000002 /* AppDelegate.swift */;
+        };
+        A10000000000000000000002 /* AppDelegate.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = AppDelegate.swift;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000003 /* PinFrame.app */ = {
+            isa = PBXFileReference;
+            explicitFileType = wrapper.application;
+            path = PinFrame.app;
+            sourceTree = BUILT_PRODUCTS_DIR;
+        };
+        A1000000000000000000001C /* DebugSigning.xcconfig */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = text.xcconfig;
+            path = DebugSigning.xcconfig;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000004 = {
+            isa = PBXGroup;
+            children = (
+                A10000000000000000000005 /* PinFrame */,
+                A1000000000000000000001C /* DebugSigning.xcconfig */,
+                A10000000000000000000006 /* Products */,
+            );
+            sourceTree = "<group>";
+        };
+        A10000000000000000000005 /* PinFrame */ = {
+            isa = PBXGroup;
+            children = (
+                A10000000000000000000002 /* AppDelegate.swift */,
+                A10000000000000000000011 /* Screenshot.swift */,
+                A10000000000000000000013 /* SelectionOverlay.swift */,
+                A10000000000000000000015 /* Annotations.swift */,
+                A10000000000000000000017 /* ScreenshotEditor.swift */,
+                A10000000000000000000019 /* PinnedImage.swift */,
+                A1000000000000000000001B /* Shortcuts.swift */,
+                A10000000000000000000025 /* CaptureFeedback.swift */,
+                A10000000000000000000023 /* ScreenshotText.swift */,
+                A10000000000000000000021 /* ScreenshotHistory.swift */,
+                A1000000000000000000001F /* WindowCapture.swift */,
+                A10000000000000000000027 /* Assets.xcassets */,
+            );
+            path = PinFrame;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000006 /* Products */ = {
+            isa = PBXGroup;
+            children = (A10000000000000000000003 /* PinFrame.app */);
+            name = Products;
+            sourceTree = "<group>";
+        };
+        A10000000000000000000007 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (
+                A10000000000000000000001 /* AppDelegate.swift in Sources */,
+                A10000000000000000000010 /* Screenshot.swift in Sources */,
+                A10000000000000000000012 /* SelectionOverlay.swift in Sources */,
+                A10000000000000000000014 /* Annotations.swift in Sources */,
+                A10000000000000000000016 /* ScreenshotEditor.swift in Sources */,
+                A10000000000000000000018 /* PinnedImage.swift in Sources */,
+                A1000000000000000000001A /* Shortcuts.swift in Sources */,
+                A10000000000000000000024 /* CaptureFeedback.swift in Sources */,
+                A10000000000000000000022 /* ScreenshotText.swift in Sources */,
+                A10000000000000000000020 /* ScreenshotHistory.swift in Sources */,
+                A1000000000000000000001E /* WindowCapture.swift in Sources */,
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        A10000000000000000000028 /* Resources */ = {
+            isa = PBXResourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (
+                A10000000000000000000026 /* Assets.xcassets in Resources */,
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+        A10000000000000000000008 /* PinFrame */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = A1000000000000000000000A;
+            buildPhases = (
+                A10000000000000000000007 /* Sources */,
+                A10000000000000000000028 /* Resources */,
+            );
+            buildRules = ();
+            dependencies = ();
+            name = PinFrame;
+            productName = PinFrame;
+            productReference = A10000000000000000000003 /* PinFrame.app */;
+            productType = "com.apple.product-type.application";
+        };
+        A10000000000000000000009 /* Project object */ = {
+            isa = PBXProject;
+            buildConfigurationList = A1000000000000000000000B;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = zh-Hans;
+            knownRegions = (zh-Hans, Base);
+            mainGroup = A10000000000000000000004;
+            productRefGroup = A10000000000000000000006 /* Products */;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (A10000000000000000000008 /* PinFrame */);
+        };
+        A1000000000000000000000A = {
+            isa = XCConfigurationList;
+            buildConfigurations = (A1000000000000000000000C, A1000000000000000000000D);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        A1000000000000000000000B = {
+            isa = XCConfigurationList;
+            buildConfigurations = (A1000000000000000000000E, A1000000000000000000000F);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        A1000000000000000000000C /* Target Debug */ = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = A1000000000000000000001C /* DebugSigning.xcconfig */;
+            buildSettings = {
+                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_LSUIElement = YES;
+                MARKETING_VERSION = 0.1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = local.pinframe.PinFrame;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+            };
+            name = Debug;
+        };
+        A1000000000000000000000D /* Target Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+                CODE_SIGN_IDENTITY = "-";
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_LSUIElement = YES;
+                MARKETING_VERSION = 0.1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = local.pinframe.PinFrame;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+            };
+            name = Release;
+        };
+        A1000000000000000000000E /* Project Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                ALWAYS_SEARCH_USER_PATHS = NO;
+                DEBUG_INFORMATION_FORMAT = dwarf;
+                MACOSX_DEPLOYMENT_TARGET = 14.0;
+                SDKROOT = macosx;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+                SWIFT_VERSION = 5.0;
+            };
+            name = Debug;
+        };
+        A1000000000000000000000F /* Project Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                ALWAYS_SEARCH_USER_PATHS = NO;
+                DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+                MACOSX_DEPLOYMENT_TARGET = 14.0;
+                SDKROOT = macosx;
+                SWIFT_COMPILATION_MODE = wholemodule;
+                SWIFT_VERSION = 5.0;
+            };
+            name = Release;
+        };
+    };
+    rootObject = A10000000000000000000009 /* Project object */;
+}
