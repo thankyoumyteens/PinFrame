@@ -32,6 +32,11 @@ enum ScreenshotText {
         }
         let response = await alert.beginSheetModal(for: window)
         guard !text.isEmpty, response == .alertFirstButtonReturn else { return }
+        try copy(text)
+    }
+
+    @MainActor
+    static func copy(_ text: String) throws {
         let clipboard = NSPasteboard.general
         clipboard.clearContents()
         guard clipboard.setString(text, forType: .string) else { throw ScreenshotError.clipboardUnavailable }

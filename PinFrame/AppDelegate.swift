@@ -12,8 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var settingsWindow: NSWindow?
     private var historyWindow: NSWindow?
     private var overlay: SelectionOverlay?
-    private var editors: [UUID: ScreenshotEditor] = [:]
-    private var pins: [UUID: PinnedImage] = [:]
+    private let pins = PinLibrary()
     private var captureInProgress = false
 
     static func main() {
@@ -27,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "viewfinder", accessibilityDescription: "PinFrame")
+        item.button?.image = PinFrameStyle.panelMark()
         statusItem = item
         shortcuts.onCapture = { [weak self] mode in self?.startCapture(mode) }
         shortcuts.onChange = { [weak self] in self?.updateMenu() }
@@ -41,38 +40,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func updateMenu() {
         let menu = NSMenu()
-        for (mode, action) in [
-            (CaptureMode.selection, #selector(captureSelection)),
-            (.copyWholeScreen, #selector(captureWholeScreen)),
-            (.saveWholeScreen, #selector(saveWholeScreen))
-        ] {
-            let menuTitle = mode == .copyWholeScreen ? mode.title : mode.title + "…"
-            let title = shortcuts.registeredTitle(for: mode).map { "\(menuTitle)   \($0)" } ?? menuTitle
-            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        let heading = NSMenuItem(title: "PinFrame", action: nil, keyEquivalent: "")
+        heading.image = PinFrameStyle.panelMark()
+        menu.addItem(heading)
+        menu.addItem(.separator())
+
+        func add(_ title: String, _ symbol: String, _ action: Selector,
+                 key: String = "", shortcut: String? = nil) {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
             item.target = self
+            item.image = PinFrameStyle.symbol(symbol, size: 14)
+            if let shortcut {
+                let paragraph = NSMutableParagraphStyle()
+                paragraph.tabStops = [NSTextTab(textAlignment: .right, location: 186)]
+                let label = NSMutableAttributedString(string: "\(title)\t\(shortcut)", attributes: [
+                    .font: NSFont.menuFont(ofSize: 0), .paragraphStyle: paragraph
+                ])
+                label.addAttribute(.font, value: NSFont.monospacedSystemFont(ofSize: 12, weight: .regular),
+                                   range: NSRange(location: (title as NSString).length + 1,
+                                                  length: (shortcut as NSString).length))
+                item.attributedTitle = label
+            }
             menu.addItem(item)
         }
-        let windowCapture = NSMenuItem(title: "窗口截图…", action: #selector(captureWindow), keyEquivalent: "")
-        windowCapture.target = self
-        menu.addItem(windowCapture)
+
+        add("区域截图", CaptureMode.selection.symbol, #selector(captureSelection),
+            shortcut: shortcuts.registeredTitle(for: .selection))
+        add("窗口截图", "macwindow", #selector(captureWindow))
+        add("复制整屏", CaptureMode.copyWholeScreen.symbol, #selector(captureWholeScreen),
+            shortcut: shortcuts.registeredTitle(for: .copyWholeScreen))
+        add("保存整屏", CaptureMode.saveWholeScreen.symbol, #selector(saveWholeScreen),
+            shortcut: shortcuts.registeredTitle(for: .saveWholeScreen))
         menu.addItem(.separator())
-        let history = NSMenuItem(title: "截图历史…", action: #selector(showHistory), keyEquivalent: "")
-        history.target = self
-        menu.addItem(history)
-        if pins.values.contains(where: \.ignoresMouseEvents) {
-            let restore = NSMenuItem(title: "关闭贴图鼠标穿透", action: #selector(restorePinMouseEvents), keyEquivalent: "")
-            restore.target = self
-            menu.addItem(restore)
+        add("截图历史", "photo.on.rectangle", #selector(showHistory))
+        if pins.items.contains(where: \.ignoresMouseEvents) {
+            add("关闭贴图鼠标穿透", "cursorarrow", #selector(restorePinMouseEvents))
         }
+        add("设置", "gearshape", #selector(showSettings), key: ",")
         menu.addItem(.separator())
-        let settings = NSMenuItem(title: "设置…", action: #selector(showSettings), keyEquivalent: ",")
-        settings.target = self
-        menu.addItem(settings)
-        let quit = NSMenuItem(title: "退出 PinFrame", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        quit.target = NSApp
-        menu.addItem(quit)
+        add("退出 PinFrame", "power", #selector(quit), key: "q")
         statusItem?.menu = menu
     }
+
+    @objc private func quit() { NSApp.terminate(nil) }
 
     @objc private func captureSelection() { startCapture(.selection, fromMenu: true) }
     @objc private func captureWholeScreen() { startCapture(.copyWholeScreen, fromMenu: true) }
@@ -93,8 +103,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 try await Task.sleep(for: .milliseconds(120))
                 guard checkCapturePermission() else { return }
                 let cursor = UserDefaults.standard.bool(forKey: "showsCursor")
-                if let image = try await windowCapture.capture(showsCursor: cursor) {
-                    edit(image, on: screen)
+                if let snapshot = try await windowCapture.capture(showsCursor: cursor) {
+                    let target = NSScreen.screens.max {
+                        Self.overlap($0.frame, snapshot.screenFrame) < Self.overlap($1.frame, snapshot.screenFrame)
+                    }.flatMap { Self.overlap($0.frame, snapshot.screenFrame) > 0 ? $0 : nil } ?? screen
+                    let background: Screenshot?
+                    if let displayID = target.displayID {
+                        background = try? await Screenshot.capture(displayID: displayID, showsCursor: false)
+                    } else {
+                        background = nil
+                    }
+                    let panel = SelectionOverlay(screen: target, image: snapshot.image, screenshot: background,
+                                                 windowRect: snapshot.placement(on: target))
+                    showSelection(panel, original: snapshot.image)
                 }
             } catch {
                 showError(error)
@@ -114,17 +135,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             defer { captureInProgress = false }
             do {
                 let frame: Screenshot
-                if let overlay {
-                    frame = overlay.screenshot
+                if let overlay, !overlay.isWindowCapture, let screenshot = overlay.screenshot {
+                    frame = screenshot
                     finishSelection()
                 } else {
-                    guard let screenshot = try await capture(fromMenu: fromMenu) else { return }
+                    let closedOverlay = overlay != nil
+                    finishSelection()
+                    guard let screenshot = try await capture(fromMenu: fromMenu, afterOverlay: closedOverlay)
+                    else { return }
                     frame = screenshot
                 }
 
                 switch action {
                 case .selection:
-                    showSelection(for: frame)
+                    let panel = SelectionOverlay(screen: frame.screen, image: frame.image, screenshot: frame)
+                    showSelection(panel, original: frame.image)
                 case .copyWholeScreen:
                     copyWholeScreen(frame)
                 case .saveWholeScreen:
@@ -139,13 +164,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
-    private func capture(fromMenu: Bool) async throws -> Screenshot? {
+    private static func overlap(_ frame: CGRect, _ other: CGRect) -> CGFloat {
+        let intersection = frame.intersection(other)
+        return intersection.isNull ? 0 : intersection.width * intersection.height
+    }
+
+    private func capture(fromMenu: Bool, afterOverlay: Bool) async throws -> Screenshot? {
         let pointer = NSEvent.mouseLocation
         let pointerScreen = NSScreen.screens.first { $0.frame.contains(pointer) }
         let screen = (fromMenu ? statusItem?.button?.window?.screen : nil) ?? pointerScreen ?? NSScreen.main
         guard let displayID = screen?.displayID else { throw ScreenshotError.displayUnavailable }
         let dismissedBanner = captureFeedback.dismiss()
-        if fromMenu || dismissedBanner {
+        if fromMenu || dismissedBanner || afterOverlay {
             // Allow the menu or banner to leave the frame before capture.
             try await Task.sleep(for: .milliseconds(120))
         }
@@ -155,13 +185,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         )
     }
 
-    private func showSelection(for screenshot: Screenshot) {
-        let panel = SelectionOverlay(screenshot: screenshot)
+    private func showSelection(_ panel: SelectionOverlay, original: CGImage) {
         overlay = panel
         panel.onOutput = { [weak self] image in self?.history.record(image) }
-        panel.onPin = { [weak self] image in
-            self?.finishSelection()
-            self?.pin(image, on: screenshot.screen)
+        panel.onPin = { [weak self, weak panel] image in
+            guard let self, let screen = panel?.targetScreen else { return }
+            self.finishSelection()
+            self.pin(image, on: screen)
         }
         panel.onCancel = { [weak self] in self?.finishSelection() }
         panel.orderFrontRegardless()
@@ -172,18 +202,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if !panel.isOnActiveSpace || !panel.isVisible || !panel.occlusionState.contains(.visible)
                 || !panel.isKeyWindow {
                 self.finishSelection()
-                self.copyWholeScreen(screenshot)
+                if !panel.isWindowCapture, let screenshot = panel.screenshot {
+                    self.copyWholeScreen(screenshot)
+                } else {
+                    do {
+                        try ImageOutput.copy(original)
+                        self.history.record(original)
+                    } catch {
+                        self.showError(error)
+                    }
+                }
             }
         }
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
         guard let overlay else { return }
-        let screenshot = overlay.screenshot
-        let currentScreen = NSScreen.screens.first { $0.displayID == screenshot.screen.displayID }
+        let currentScreen = NSScreen.screens.first { $0.displayID == overlay.targetScreen.displayID }
         if currentScreen?.frame != overlay.frame {
             finishSelection()
-            copyWholeScreen(screenshot)
+            if !overlay.isWindowCapture, let screenshot = overlay.screenshot { copyWholeScreen(screenshot) }
         }
     }
 
@@ -193,49 +231,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel?.close()
     }
 
-    private func edit(_ image: CGImage, on screen: NSScreen) {
-        let id = UUID()
-        let editor = ScreenshotEditor(image: image, on: screen)
-        editor.onClose = { [weak self] in self?.editors[id] = nil }
-        editor.onOutput = { [weak self] image in self?.history.record(image) }
-        editor.onPin = { [weak self, weak editor] image in
-            self?.pin(image, on: editor?.screen ?? screen)
-        }
-        editors[id] = editor
-        NSApp.activate()
-        editor.makeKeyAndOrderFront(nil)
-    }
-
     private func pin(_ image: CGImage, on screen: NSScreen) {
-        let id = UUID()
         let onTop = UserDefaults.standard.object(forKey: "pinsStayOnTop") as? Bool ?? true
         let panel = PinnedImage(image: image, on: screen, staysOnTop: onTop)
-        panel.onClose = { [weak self] in
-            self?.pins[id] = nil
+        panel.onClose = { [weak self, weak panel] in
+            self?.pins.items.removeAll { $0 === panel }
             self?.updateMenu()
         }
         panel.onClickThrough = { [weak self] in self?.updateMenu() }
-        pins[id] = panel
+        pins.items.append(panel)
         panel.orderFrontRegardless()
     }
 
     @objc private func restorePinMouseEvents() {
-        for pin in pins.values { pin.ignoresMouseEvents = false }
-        updateMenu()
+        for pin in pins.items where pin.ignoresMouseEvents { pin.setClickThrough(false) }
     }
 
     @objc private func showHistory() {
         history.reload()
         if historyWindow == nil {
             let window = NSWindow(
-                contentRect: CGRect(x: 0, y: 0, width: 820, height: 510),
+                contentRect: CGRect(x: 0, y: 0, width: 900, height: 600),
                 styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false
             )
             window.title = "截图历史"
             window.isReleasedWhenClosed = false
-            window.contentMinSize = NSSize(width: 640, height: 300)
+            window.contentMinSize = NSSize(width: 730, height: 430)
             window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-            window.contentViewController = NSHostingController(rootView: ScreenshotHistoryView(history: history) {
+            window.contentViewController = NSHostingController(rootView: ScreenshotHistoryView(history: history, pins: pins) {
                 [weak self, weak window] image in
                 guard let self, let screen = window?.screen ?? NSScreen.main else { return }
                 self.pin(image, on: screen)
@@ -250,10 +273,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func showSettings() {
         if settingsWindow == nil {
             let window = NSWindow(
-                contentRect: CGRect(x: 0, y: 0, width: 420, height: 590),
+                contentRect: CGRect(x: 0, y: 0, width: 730, height: 485),
                 styleMask: [.titled, .closable], backing: .buffered, defer: false
             )
-            window.title = "PinFrame 设置"
+            window.title = "设置"
             window.isReleasedWhenClosed = false
             window.collectionBehavior = [.moveToActiveSpace]
             window.delegate = self

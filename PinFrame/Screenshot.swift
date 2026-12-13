@@ -40,6 +40,11 @@ struct Screenshot {
 
     // The selection view and CGImage crop rectangles both use a top-left origin.
     static func crop(_ image: CGImage, selection: CGRect, in viewBounds: CGRect) -> CGImage? {
+        guard let pixels = pixelRect(in: image, selection: selection, in: viewBounds) else { return nil }
+        return image.cropping(to: pixels)
+    }
+
+    static func pixelRect(in image: CGImage, selection: CGRect, in viewBounds: CGRect) -> CGRect? {
         guard viewBounds.width > 0, viewBounds.height > 0 else { return nil }
         let selection = selection.standardized.intersection(viewBounds)
         guard !selection.isNull && !selection.isEmpty else { return nil }
@@ -52,7 +57,7 @@ struct Screenshot {
             width: selection.width * scaleX,
             height: selection.height * scaleY
         ).integral
-        return image.cropping(to: pixels)
+        return pixels.intersection(CGRect(x: 0, y: 0, width: image.width, height: image.height))
     }
 }
 

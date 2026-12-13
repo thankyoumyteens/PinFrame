@@ -6,6 +6,13 @@ final class CaptureFeedback {
         case copied
         case saved
 
+        var detail: String {
+            switch self {
+            case .copied: return "已写入剪贴板"
+            case .saved: return "PNG 文件已写入"
+            }
+        }
+
         var message: String {
             switch self {
             case .copied: return "整屏截图已复制"
@@ -35,7 +42,7 @@ final class CaptureFeedback {
               let screen = NSScreen.screens.first(where: { $0.displayID == target.displayID })
                   ?? NSScreen.main else { return }
 
-        let panel = makeBanner(outcome.message, on: screen)
+        let panel = makeBanner(outcome, on: screen)
         banner = panel
         panel.orderFrontRegardless()
         dismissal = Task { [weak self] in
@@ -58,9 +65,9 @@ final class CaptureFeedback {
         return true
     }
 
-    private func makeBanner(_ message: String, on screen: NSScreen) -> NSPanel {
+    private func makeBanner(_ outcome: Outcome, on screen: NSScreen) -> NSPanel {
         let available = screen.visibleFrame
-        let size = NSSize(width: 230, height: 56)
+        let size = NSSize(width: 270, height: 64)
         let frame = NSRect(x: available.maxX - size.width - 14, y: available.maxY - size.height - 14,
                            width: size.width, height: size.height)
         let panel = NSPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
@@ -87,12 +94,19 @@ final class CaptureFeedback {
 
         let icon = NSImageView()
         icon.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
-        icon.symbolConfiguration = .init(pointSize: 20, weight: .medium)
-        icon.contentTintColor = .systemGreen
-        let label = NSTextField(labelWithString: message)
-        label.font = .systemFont(ofSize: 14, weight: .medium)
+        icon.symbolConfiguration = .init(pointSize: 26, weight: .medium)
+        icon.contentTintColor = PinFrameStyle.jade
+        let label = NSTextField(labelWithString: outcome.message)
+        label.font = .systemFont(ofSize: 14, weight: .semibold)
+        let detail = NSTextField(labelWithString: outcome.detail)
+        detail.font = .systemFont(ofSize: 12)
+        detail.textColor = .secondaryLabelColor
+        let labels = NSStackView(views: [label, detail])
+        labels.orientation = .vertical
+        labels.alignment = .leading
+        labels.spacing = 3
 
-        let row = NSStackView(views: [icon, label])
+        let row = NSStackView(views: [icon, labels])
         row.orientation = .horizontal
         row.alignment = .centerY
         row.spacing = 10

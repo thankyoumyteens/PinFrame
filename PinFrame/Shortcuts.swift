@@ -15,6 +15,14 @@ enum CaptureMode: UInt32, CaseIterable {
         }
     }
 
+    var symbol: String {
+        switch self {
+        case .selection: return "viewfinder"
+        case .copyWholeScreen: return "square.on.square"
+        case .saveWholeScreen: return "arrow.down.to.line"
+        }
+    }
+
     var defaultShortcut: CaptureShortcut {
         switch self {
         case .selection: return .init(keyCode: kVK_ANSI_S, modifiers: controlKey | optionKey, keyName: "S")
@@ -68,6 +76,10 @@ struct CaptureShortcut: Codable {
 
     var title: String {
         ShortcutModifiers.symbols(for: Int(modifiers)) + keyName
+    }
+
+    var keycaps: [String] {
+        ShortcutModifiers.keys.filter { Int(modifiers) & $0.mask != 0 }.map(\.symbol) + [keyName]
     }
 
     func matches(_ other: Self) -> Bool {
@@ -390,45 +402,88 @@ struct PinFrameSettings: View {
     @AppStorage(CaptureFeedback.notificationKey) private var showsScreenshotNotification = true
     @AppStorage(CaptureFeedback.soundKey) private var playsScreenshotSound = true
 
-    var body: some View {
-        Form {
-            Section("全局快捷键") {
-                ForEach(CaptureMode.allCases, id: \.self) { mode in
-                    shortcutRecorder(for: mode)
-                }
-                if let instruction = shortcuts.recordingInstruction {
-                    Text(instruction)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                if shortcuts.hasUnregisteredBindings {
-                    Button("重试注册", action: shortcuts.retry)
-                }
-            }
+    @State private var pane: Pane = .shortcuts
 
-            Section("截图与贴图") {
-                Toggle("截图包含鼠标指针", isOn: $showsCursor)
-                Toggle("整屏截图后显示通知", isOn: $showsScreenshotNotification)
-                Toggle("整屏截图后播放声音", isOn: $playsScreenshotSound)
-                Toggle("新贴图默认置顶", isOn: $pinsStayOnTop)
-            }
+    private enum Pane: String, CaseIterable {
+        case shortcuts = "快捷键"
+        case capture = "截图与贴图"
+        case save = "保存"
 
-            Section("保存") {
-                Toggle("直接保存 PNG", isOn: $savesPNGDirectly)
-                LabeledContent("默认保存位置") {
-                    let path = ImageOutput.saveDirectory(for: saveDirectoryPath).path
-                    HStack {
-                        Text((path as NSString).abbreviatingWithTildeInPath)
-                            .truncationMode(.middle)
-                            .lineLimit(1)
-                            .help(path)
-                        Button("更改…", action: chooseSaveDirectory)
-                    }
-                }
+        var symbol: String {
+            switch self {
+            case .shortcuts: return "keyboard"
+            case .capture: return "viewfinder"
+            case .save: return "folder"
             }
         }
-        .formStyle(.grouped)
-        .frame(minWidth: 390, minHeight: 360)
+
+        var title: String { self == .shortcuts ? "全局快捷键" : rawValue }
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(Pane.allCases, id: \.self) { item in
+                    Button {
+                        shortcuts.cancelRecording()
+                        pane = item
+                    } label: {
+                        Label(item.rawValue, systemImage: item.symbol)
+                            .font(.body.weight(pane == item ? .semibold : .regular))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 9)
+                            .background(pane == item ? PinFrameStyle.selected : .clear, in: .rect(cornerRadius: 8))
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(pane == item ? .isSelected : [])
+                }
+                Spacer()
+            }
+            .padding(13)
+            .frame(width: 166)
+            .background(.quaternary.opacity(0.18))
+            Divider()
+            Form {
+                Section {
+                    switch pane {
+                    case .shortcuts:
+                        ForEach(CaptureMode.allCases, id: \.self) { shortcutRecorder(for: $0) }
+                        if let instruction = shortcuts.recordingInstruction {
+                            Text(instruction).font(.caption).foregroundStyle(.secondary)
+                        }
+                        if shortcuts.hasUnregisteredBindings {
+                            Button("重试注册", action: shortcuts.retry)
+                        }
+                    case .capture:
+                        Toggle("截图包含鼠标指针", isOn: $showsCursor)
+                        Toggle("整屏截图后显示通知", isOn: $showsScreenshotNotification)
+                        Toggle("整屏截图后播放声音", isOn: $playsScreenshotSound)
+                        Toggle("贴图默认置顶", isOn: $pinsStayOnTop)
+                    case .save:
+                        Toggle("直接保存 PNG", isOn: $savesPNGDirectly)
+                        LabeledContent("默认保存位置") {
+                            let path = ImageOutput.saveDirectory(for: saveDirectoryPath).path
+                            HStack {
+                                Label((path as NSString).abbreviatingWithTildeInPath, systemImage: "folder")
+                                    .truncationMode(.middle)
+                                    .lineLimit(1)
+                                    .help(path)
+                                Button("更改…", action: chooseSaveDirectory)
+                            }
+                        }
+                    }
+                } header: {
+                    Text(pane.title).font(.title2.weight(.semibold)).padding(.bottom, 6)
+                }
+            }
+            .formStyle(.grouped)
+            .toggleStyle(.switch)
+        }
+        .background(PinFrameStyle.surface)
+        .tint(PinFrameStyle.accent)
+        .frame(minWidth: 700, minHeight: 450)
     }
 
     private func chooseSaveDirectory() {
@@ -449,12 +504,22 @@ struct PinFrameSettings: View {
 
     private func shortcutRecorder(for mode: CaptureMode) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(mode.title).fontWeight(.medium)
+            Label(mode.title, systemImage: mode.symbol).fontWeight(.medium)
             ForEach(shortcuts.boundSlots(for: mode), id: \.self) { slot in
                 if let shortcut = shortcuts.choices[slot] {
                     HStack {
-                        Text(shortcut.title)
-                        Spacer()
+                        Spacer(minLength: 0)
+                        HStack(spacing: 4) {
+                            ForEach(Array(shortcut.keycaps.enumerated()), id: \.offset) { _, key in
+                                Text(key)
+                                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                                    .padding(.horizontal, 6)
+                                    .frame(minWidth: 25, minHeight: 23)
+                                    .background(.background, in: .rect(cornerRadius: 5))
+                                    .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(.quaternary) }
+                            }
+                        }
+                        .accessibilityLabel(shortcut.title)
                         shortcutMenu(for: slot, title: "修改")
                             .accessibilityLabel(shortcuts.recordingSlot == slot ? "取消录制" : "修改 \(shortcut.title)")
                         Button("移除") { shortcuts.remove(slot) }
@@ -466,7 +531,7 @@ struct PinFrameSettings: View {
             }
             if let slot = shortcuts.nextFreeSlot(for: mode) {
                 shortcutMenu(for: slot, title: "添加快捷键")
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.bordered)
                 bindingError(for: slot)
             }
         }

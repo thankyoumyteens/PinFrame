@@ -10,14 +10,6 @@ enum Annotation {
 enum AnnotationTool: Int {
     case arrow, text, mosaic
 
-    var instruction: String {
-        switch self {
-        case .arrow: return "拖动添加箭头"
-        case .text: return "单击放置文字"
-        case .mosaic: return "拖动覆盖需要打码的区域"
-        }
-    }
-
     func annotation(from first: CGPoint, to last: CGPoint, unit: CGFloat) -> Annotation? {
         switch self {
         case .arrow:

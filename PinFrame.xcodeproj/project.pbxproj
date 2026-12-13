@@ -84,14 +84,14 @@
             path = Annotations.swift;
             sourceTree = "<group>";
         };
-        A10000000000000000000016 /* ScreenshotEditor.swift in Sources */ = {
+        A10000000000000000000016 /* PinFrameStyle.swift in Sources */ = {
             isa = PBXBuildFile;
-            fileRef = A10000000000000000000017 /* ScreenshotEditor.swift */;
+            fileRef = A10000000000000000000017 /* PinFrameStyle.swift */;
         };
-        A10000000000000000000017 /* ScreenshotEditor.swift */ = {
+        A10000000000000000000017 /* PinFrameStyle.swift */ = {
             isa = PBXFileReference;
             lastKnownFileType = sourcecode.swift;
-            path = ScreenshotEditor.swift;
+            path = PinFrameStyle.swift;
             sourceTree = "<group>";
         };
         A10000000000000000000018 /* PinnedImage.swift in Sources */ = {
@@ -152,7 +152,7 @@
                 A10000000000000000000011 /* Screenshot.swift */,
                 A10000000000000000000013 /* SelectionOverlay.swift */,
                 A10000000000000000000015 /* Annotations.swift */,
-                A10000000000000000000017 /* ScreenshotEditor.swift */,
+                A10000000000000000000017 /* PinFrameStyle.swift */,
                 A10000000000000000000019 /* PinnedImage.swift */,
                 A1000000000000000000001B /* Shortcuts.swift */,
                 A10000000000000000000025 /* CaptureFeedback.swift */,
@@ -178,7 +178,7 @@
                 A10000000000000000000010 /* Screenshot.swift in Sources */,
                 A10000000000000000000012 /* SelectionOverlay.swift in Sources */,
                 A10000000000000000000014 /* Annotations.swift in Sources */,
-                A10000000000000000000016 /* ScreenshotEditor.swift in Sources */,
+                A10000000000000000000016 /* PinFrameStyle.swift in Sources */,
                 A10000000000000000000018 /* PinnedImage.swift in Sources */,
                 A1000000000000000000001A /* Shortcuts.swift in Sources */,
                 A10000000000000000000024 /* CaptureFeedback.swift in Sources */,
