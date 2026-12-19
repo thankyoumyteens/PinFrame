@@ -1,5 +1,6 @@
 import AppKit
 import Carbon
+import ServiceManagement
 import SwiftUI
 
 enum CaptureMode: UInt32, CaseIterable {
@@ -403,14 +404,18 @@ struct PinFrameSettings: View {
     @AppStorage(CaptureFeedback.soundKey) private var playsScreenshotSound = true
 
     @State private var pane: Pane = .shortcuts
+    @State private var loginStatus: SMAppService.Status = .notRegistered
+    @State private var loginError: String?
 
     private enum Pane: String, CaseIterable {
+        case general = "通用"
         case shortcuts = "快捷键"
         case capture = "截图与贴图"
         case save = "保存"
 
         var symbol: String {
             switch self {
+            case .general: return "gearshape"
             case .shortcuts: return "keyboard"
             case .capture: return "viewfinder"
             case .save: return "folder"
@@ -448,6 +453,8 @@ struct PinFrameSettings: View {
             Form {
                 Section {
                     switch pane {
+                    case .general:
+                        loginItemSettings
                     case .shortcuts:
                         ForEach(CaptureMode.allCases, id: \.self) { shortcutRecorder(for: $0) }
                         if let instruction = shortcuts.recordingInstruction {
@@ -484,6 +491,46 @@ struct PinFrameSettings: View {
         .background(PinFrameStyle.surface)
         .tint(PinFrameStyle.accent)
         .frame(minWidth: 700, minHeight: 450)
+    }
+
+    private var loginItemSettings: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("登录时启动", isOn: Binding(
+                get: { loginStatus == .enabled || loginStatus == .requiresApproval },
+                set: setLaunchAtLogin
+            ))
+            if loginStatus == .requiresApproval {
+                Text("请在系统设置中允许 PinFrame 登录时启动。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("打开登录项设置", action: SMAppService.openSystemSettingsLoginItems)
+            }
+            if let loginError {
+                Text(loginError).font(.caption).foregroundStyle(.red)
+            }
+        }
+        .onAppear { loginStatus = SMAppService.mainApp.status }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            loginStatus = SMAppService.mainApp.status
+            if loginStatus == .enabled { loginError = nil }
+        }
+    }
+
+    private func setLaunchAtLogin(_ enabled: Bool) {
+        let service = SMAppService.mainApp
+        loginError = nil
+        do {
+            if enabled {
+                try service.register()
+            } else {
+                try service.unregister()
+            }
+        } catch {
+            let status = service.status
+            let matches = enabled ? status == .enabled || status == .requiresApproval : status == .notRegistered
+            if !matches { loginError = error.localizedDescription }
+        }
+        loginStatus = service.status
     }
 
     private func chooseSaveDirectory() {
